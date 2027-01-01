@@ -1,0 +1,6 @@
+<?php
+require 'config.php'; $msg='If that email belongs to an account, a password-reset link has been prepared.'; $demoLink='';
+if($_SERVER['REQUEST_METHOD']==='POST') { $email=filter_var(trim((string)($_POST['email']??'')),FILTER_VALIDATE_EMAIL); if($email) { $u=rows(q("SELECT id FROM users WHERE email=?",'s',$email))[0]??null; if($u) { $token=bin2hex(random_bytes(32)); $hash=hash('sha256',$token); q("INSERT INTO password_resets(user_id,token_hash,expires_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 30 MINUTE))",'is',(int)$u['id'],$hash); $demoLink=BASE.'reset_password.php?token='.urlencode($token); } } }
+require 'includes/header.php'; ?>
+<div class="container my-5" style="max-width:500px"><div class="card p-4"><h3>Forgot password</h3><p class="text-muted">Enter your registered email address.</p><div class="alert alert-info"><?= h($msg) ?></div><form method="post"><input class="form-control mb-3" type="email" name="email" placeholder="Registered email" required><button class="btn btn-amber">Prepare reset link</button></form><?php if($demoLink): ?><div class="alert alert-warning mt-3"><b>Local college-demo mode:</b> email delivery is not configured. Use this one-time link within 30 minutes:<br><a href="<?= h($demoLink) ?>">Open password reset</a></div><?php endif; ?></div></div>
+<?php require 'includes/footer.php'; ?>

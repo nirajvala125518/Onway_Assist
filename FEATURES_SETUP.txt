@@ -1,0 +1,43 @@
+ONWAY ASSIST - FEATURE UPGRADE
+
+New features added:
+1. Billing and invoice management: admin creates an invoice for a completed repair request; the customer can view and print it.
+2. Service history: customers can view previous repair requests, status, mechanic and invoice links.
+3. Forgot/change password: authenticated users can change their password; forgot-password creates a one-time reset link.
+4. Ratings and reviews: customers can review a completed repair once; mechanic average rating is recalculated.
+5. Notifications: request/order status changes and new requests/orders/invoices/reviews create in-app notifications.
+6. Admin reports: date-filtered request/order/invoice totals and mechanic ratings.
+
+INSTALL IN LARAGON
+1. Extract the onway-assist folder into C:\laragon\www\onway-assist.
+2. Start All in Laragon.
+3. Open phpMyAdmin or HeidiSQL and import database.sql. This creates/uses the onway_assist database and also creates the new feature tables.
+4. Confirm config.php has your MySQL host/user/password/database settings. Default Laragon settings in this project: localhost, root, blank password, database onway_assist.
+5. Open http://localhost/onway-assist/
+
+If you already imported the old database.sql before this update, select the onway_assist database in phpMyAdmin and import upgrade_features.sql only.
+
+DEMO ACCOUNTS from database.sql
+Admin: admin@onway.com / admin123 (if your imported SQL seed hashes verify on your PHP setup).
+Other seeded accounts: user@onway.com, mech1@onway.com, shop1@onway.com. The SQL comments specify demo123 for these accounts.
+
+PASSWORD RESET NOTE
+The project is configured for a local college demo and does not send email. forgot_password.php displays a one-time local reset link after a registered email is entered. For a live website, configure authenticated SMTP delivery and do not display the reset link on-screen.
+
+INVOICE WORKFLOW
+A mechanic first marks a request Completed. Admin opens Billing & invoices and creates the invoice with service, parts and tax charges. The customer can then view it from the Invoices menu.
+
+REAL NEARBY MECHANIC AND PARTS LISTINGS
+The home page uses Google Places API (New) for real-world mechanic and auto-parts listings, then checks the exact distance so results farther than 5 km are excluded. Google listings are shown separately from approved OnWay accounts; Google listings cannot be used to request an OnWay mechanic or order through the app. OpenStreetMap remains the map-tile provider, and Google Places listings are not plotted on that map.
+
+To enable Google listings:
+1. In Google Cloud Console, enable Places API (New) and attach a billing account.
+2. Create an API key restricted to Places API (New). Restrict it to your server's IP address where possible; do not put the key in browser JavaScript or commit it to source control.
+3. Add a Windows environment variable named GOOGLE_MAPS_API_KEY with the key as its value, then restart Laragon/Apache so PHP can read it.
+4. Configure suitable daily API quotas and billing alerts in Google Cloud; each location lookup makes separate mechanic and parts searches.
+5. Search the home page again. If the key, API access, or billing is unavailable, the page displays the error and still shows eligible approved OnWay providers.
+
+The app sends the selected coordinates to Google to search nearby listings. Google Maps attribution is shown with those results. Google Places phone-number fields are requested so users can call listed businesses; this field can incur the Places API Enterprise SKU charge. Review current Google Maps Platform pricing, policies, and terms before public deployment. Google listings may be outdated, so users should confirm details before visiting.
+
+SECURITY / TESTING NOTES
+Use a fresh database backup before importing the SQL. Change demo passwords before public deployment. Use HTTPS and configure email delivery before production use.

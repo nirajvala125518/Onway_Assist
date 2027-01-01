@@ -1,0 +1,8 @@
+<?php
+require 'config.php'; need('user','mechanic','shop','admin'); $msg=''; $err='';
+if($_SERVER['REQUEST_METHOD']==='POST') { $old=(string)($_POST['current_password']??''); $new=(string)($_POST['new_password']??''); $confirm=(string)($_POST['confirm_password']??''); $u=rows(q("SELECT password FROM users WHERE id=?",'i',(int)$_SESSION['uid']))[0]??null;
+ if(!$u||!password_verify($old,$u['password']))$err='Current password is incorrect.'; elseif(strlen($new)<8)$err='New password must contain at least 8 characters.'; elseif($new!==$confirm)$err='New password and confirmation do not match.'; else { q("UPDATE users SET password=? WHERE id=?",'si',password_hash($new,PASSWORD_DEFAULT),(int)$_SESSION['uid']); $msg='Password changed successfully.'; }
+}
+require 'includes/header.php'; ?>
+<div class="container my-5" style="max-width:500px"><div class="card p-4"><h3>Change password</h3><?php if($msg): ?><div class="alert alert-success"><?= h($msg) ?></div><?php endif; ?><?php if($err): ?><div class="alert alert-danger"><?= h($err) ?></div><?php endif; ?><form method="post"><label class="form-label">Current password</label><input class="form-control mb-2" type="password" name="current_password" required><label class="form-label">New password</label><input class="form-control mb-2" type="password" name="new_password" minlength="8" required><label class="form-label">Confirm new password</label><input class="form-control mb-3" type="password" name="confirm_password" minlength="8" required><button class="btn btn-amber">Update password</button></form></div></div>
+<?php require 'includes/footer.php'; ?>
